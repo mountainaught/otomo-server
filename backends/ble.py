@@ -28,7 +28,7 @@ async def start(loop: asyncio.AbstractEventLoop):
         }
     }
 
-    server = BlessServer(loop=loop)
+    server = BlessServer(name="Five", loop=loop)
     await server.add_gatt(gatt)
     await server.start()
 
