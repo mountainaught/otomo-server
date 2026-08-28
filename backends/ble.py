@@ -22,7 +22,10 @@ async def start(loop: asyncio.AbstractEventLoop):
                         GATTCharacteristicProperties.read
                         | GATTCharacteristicProperties.notify
                 ),
-                "Permissions": GATTAttributePermissions.readable,
+                "Permissions": (
+                    GATTAttributePermissions.readable
+                    | GATTAttributePermissions.writeable
+                ),
                 "Value": None,
             }
         }
