@@ -1,8 +1,40 @@
 import asyncio
 from serial import Serial
-from pyubx2 import UBXReader, NMEA_PROTOCOL, UBX_PROTOCOL
-with Serial('/dev/ttyACM0', 38400, timeout=10) as stream:
-  ubr = UBXReader(stream, protfilter=NMEA_PROTOCOL | UBX_PROTOCOL)
-  raw_data, parsed_data = ubr.read()
-  if parsed_data is not None:
-    print(parsed_data)
+from pyubx2 import UBXReader
+
+import ble
+
+class Ublox:
+    def __init__(self):
+        self.stream = Serial('/dev/ttyACM1', 9600)
+        self.ubx = UBXReader(self.stream)
+        self._task = None
+
+    def start(self):
+        self._task = asyncio.create_task(self._run())
+
+    async def stop(self):
+        if self._task is not None:
+            self._task.cancel()
+            try:
+                await self._task
+            except asyncio.CancelledError:
+                pass
+        self.stream.close()
+
+    async def _run(self):
+        loop = asyncio.get_running_loop()
+        while True:
+            raw_data, parsed_data = await loop.run_in_executor(None, self.ubx.read)
+
+            if parsed_data is None:
+                continue
+
+            if parsed_data.identity == "NAV-PVT":
+                lat, lon = parsed_data.lat, parsed_data.lon
+                await ble.push_location(lat, lon)
+                await ws.manager.broadcast({
+                    "type": "position",
+                    "lat": fix.lat,
+                    "lon": fix.lon,
+                })

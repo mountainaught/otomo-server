@@ -1,12 +1,17 @@
 import asyncio
+import struct
 from bless import (
     BlessServer,
     GATTCharacteristicProperties,
     GATTAttributePermissions,
 )
 
-SERVICE_UUID = "A07498CA-AD5B-474E-940D-16F1FBE7E8CD"
+SERVICE_UUID = "d10d951b-aecd-44f0-ad4d-42eaeb1106bd"
 DATA_CHAR_UUID = "51FF12BB-3ED8-46E5-B4F9-D64E2FEC021B"
+
+LNS_SERVICE = "00001819-0000-1000-8000-00805f9b34fb"
+LNS_LOC_CHAR = "00002a67-0000-1000-8000-00805f9b34fb"
+
 _server: BlessServer | None = None
 
 async def start(loop: asyncio.AbstractEventLoop):
@@ -18,10 +23,14 @@ async def start(loop: asyncio.AbstractEventLoop):
     gatt = {
         SERVICE_UUID: {
             DATA_CHAR_UUID: {
-                "Properties": (
-                        GATTCharacteristicProperties.read
-                        | GATTCharacteristicProperties.notify
-                ),
+                "Properties": GATTCharacteristicProperties.read,
+                "Permissions": GATTAttributePermissions.readable,
+                "Value": None,
+            }
+        },
+        LNS_SERVICE: {
+            DATA_CHAR_UUID: {
+                "Properties": GATTCharacteristicProperties.read,
                 "Permissions": GATTAttributePermissions.readable,
                 "Value": None,
             }
@@ -54,3 +63,15 @@ async def push(value):
     _server.update_value(SERVICE_UUID, DATA_CHAR_UUID)
 
     return value
+
+async def push_location(lat, lon):
+    if _server is None:
+        return
+
+    # format, LNS flags (lat n lon), latitude, longitude
+    payload = struct.pack('<Hii', (1 << 2) | (0b01 << 7),
+                          int(lat * 1e7), int(lon * 1e7))
+
+    char = _server.get_characteristic(LNS_LOC_CHAR)
+    char.value = bytearray(payload)
+    _server.update_value(LNS_SERVICE, LNS_LOC_CHAR)
