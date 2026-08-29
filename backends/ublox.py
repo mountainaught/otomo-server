@@ -6,6 +6,7 @@ from backends import ble, websocket
 
 logger = logging.getLogger(__name__)
 
+
 class Ublox:
     def __init__(self):
         self.stream = Serial('/dev/ttyACM0', 9600)
@@ -37,8 +38,9 @@ class Ublox:
                 lat, lon = parsed_data.lat, parsed_data.lon
                 logger.info("ubx rcv: %d, %d", lat, lon)
 
+                # consider changing ble to avoid having one threat await another
                 await ble.push_location(lat, lon)
-                await websocket.manager.broadcast({
+                websocket.queue({
                     "type": "position",
                     "lat": lat,
                     "lon": lon,

@@ -1,42 +1,37 @@
 import logging
+import asyncio
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-import json
 from backends import ble
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
+clients: set[WebSocket] = set()
+broadcast_queue: asyncio.Queue[dict] = asyncio.Queue()
 
-class ConnectionManager:
-    def __init__(self):
-        self.active: set[WebSocket] = set()
 
-    async def connect(self, websocket: WebSocket):
-        await websocket.accept()
-        self.active.add(websocket)
-        logger.info("added new websocket")
+# note for future: might bring back connection manager. whole program could use some
+# oop design and error handling but idk even what a asyncio is
+def queue(data: dict):
+    logger.info("rcv lns, queueing...")
+    broadcast_queue.put(data)
 
-    def disconnect(self, websocket: WebSocket):
-        self.active.discard(websocket)
-        logger.info("removed an websocket")
 
-    async def broadcast(self, data: dict):
-        dead = set()
-        logger.info("rcv lns, broadcasting %s", data)
-        for ws in self.active:
+async def broadcast():
+    while True:
+        data = await broadcast_queue.get()
+        logger.info("broadcasting %s", data)
+
+        for ws in clients.copy():
             try:
-                await ws.send_text(json.dumps(data))
+                await ws.send_json(data)
             except Exception:
-                dead.add(ws)
-        self.active -= dead
-
-
-manager = ConnectionManager()
+                clients.discard(ws)
 
 
 @router.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
-    await manager.connect(websocket)
+    await websocket.accept()
     try:
         while True:
             message = await websocket.receive_text()
