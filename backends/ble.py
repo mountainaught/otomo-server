@@ -25,15 +25,18 @@ async def start(loop: asyncio.AbstractEventLoop):
         return
 
     gatt = {
-        SERVICE_UUID: {
-            DATA_CHAR_UUID: {
-                "Properties": GATTCharacteristicProperties.read,
+        LNS_SERVICE: {
+            LNS_LOC_CHAR: {
+                "Properties": (
+                        GATTCharacteristicProperties.read
+                        | GATTCharacteristicProperties.notify
+                ),
                 "Permissions": GATTAttributePermissions.readable,
                 "Value": None,
             }
         },
-        LNS_SERVICE: {
-            LNS_LOC_CHAR: {
+        SERVICE_UUID: {
+            DATA_CHAR_UUID: {
                 "Properties": GATTCharacteristicProperties.read,
                 "Permissions": GATTAttributePermissions.readable,
                 "Value": None,

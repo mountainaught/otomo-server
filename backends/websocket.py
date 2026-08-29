@@ -1,5 +1,7 @@
 import logging
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from uvicorn.protocols.utils import ClientDisconnected
+
 from backends import ble
 
 router = APIRouter()
@@ -26,8 +28,8 @@ class ConnectionManager:
         for ws in self.active.copy():
             try:
                 await ws.send_json(data)
-            except Exception:
-                logger.exception("failed to send websocket message")
+            except ClientDisconnected:
+                logger.info("client disconnected, removing")
                 dead.add(ws)
 
         self.active -= dead
