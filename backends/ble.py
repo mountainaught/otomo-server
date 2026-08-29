@@ -14,6 +14,7 @@ LNS_LOC_CHAR = "00002a67-0000-1000-8000-00805f9b34fb"
 
 _server: BlessServer | None = None
 
+
 async def start(loop: asyncio.AbstractEventLoop):
     global _server
 

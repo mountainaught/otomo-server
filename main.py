@@ -9,6 +9,7 @@ from backends.ublox import Ublox
 
 ubx = Ublox()
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     loop = asyncio.get_running_loop()
@@ -21,6 +22,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 app.include_router(websocket.router)
 app.mount("/static", StaticFiles(directory="static"), name="static")
+
 
 @app.get("/")
 async def get():

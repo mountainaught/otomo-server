@@ -1,8 +1,9 @@
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 import json
-import ble
+from backends import ble
 
 router = APIRouter()
+
 
 class ConnectionManager:
     def __init__(self):
@@ -24,7 +25,9 @@ class ConnectionManager:
                 dead.add(ws)
         self.active -= dead
 
+
 manager = ConnectionManager()
+
 
 @router.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):

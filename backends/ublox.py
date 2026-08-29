@@ -1,7 +1,8 @@
 import asyncio
 from serial import Serial
 from pyubx2 import UBXReader
-import ble, websocket
+from backends import ble, websocket
+
 
 class Ublox:
     def __init__(self):
