@@ -47,6 +47,7 @@ async def start(loop: asyncio.AbstractEventLoop):
     logger.info("ble started!")
     _server = server
 
+
 async def stop():
     global _server
     if _server is None:
@@ -55,8 +56,10 @@ async def stop():
     await _server.stop()
     _server = None
 
+
 def is_running():
     return _server is not None
+
 
 async def push(value):
     if _server is None:
@@ -68,16 +71,21 @@ async def push(value):
 
     return value
 
+
 async def push_location(lat, lon):
-    if _server is None:
-        return
+    try:
+        if _server is None:
+            return
 
-    logger.info("rcv lns, pushing %d, %d", lat, lon)
+        logger.info("rcv lns, pushing %d, %d", lat, lon)
 
-    # format, LNS flags (lat n lon), latitude, longitude
-    payload = struct.pack('<Hii', (1 << 2) | (0b01 << 7),
-                          int(lat * 1e7), int(lon * 1e7))
+        # format, LNS flags (lat n lon), latitude, longitude
+        payload = struct.pack('<Hii', (1 << 2) | (0b01 << 7),
+                              int(lat * 1e7), int(lon * 1e7))
 
-    char = _server.get_characteristic(LNS_LOC_CHAR)
-    char.value = bytearray(payload)
-    _server.update_value(LNS_SERVICE, LNS_LOC_CHAR)
+        char = _server.get_characteristic(LNS_LOC_CHAR)
+        char.value = bytearray(payload)
+        _server.update_value(LNS_SERVICE, LNS_LOC_CHAR)
+
+    except Exception:
+        logger.exception("Failed to push LNS location")

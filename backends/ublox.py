@@ -38,7 +38,7 @@ class Ublox:
                 lat, lon = parsed_data.lat, parsed_data.lon
                 logger.info("ubx rcv: %d, %d", lat, lon)
 
-                # consider changing ble to avoid having one threat await another
+                # consider changing ble to avoid having one thread await another
                 await ble.push_location(lat, lon)
                 websocket.queue({
                     "type": "position",
