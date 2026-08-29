@@ -1,4 +1,6 @@
 import asyncio
+import logging
+
 from serial import Serial
 from pyubx2 import UBXReader
 from backends import ble, websocket
@@ -11,6 +13,7 @@ class Ublox:
         self._task = None
 
     def start(self):
+        logging.info("ubx started")
         self._task = asyncio.create_task(self._run())
 
     async def stop(self):
@@ -32,6 +35,7 @@ class Ublox:
 
             if parsed_data.identity == "NAV-PVT":
                 lat, lon = parsed_data.lat, parsed_data.lon
+                logging.info("ubx rcv: ", lat, lon, "")
                 await ble.push_location(lat, lon)
                 await websocket.manager.broadcast({
                     "type": "position",
