@@ -77,7 +77,7 @@ async def push_location(lat, lon):
         if _server is None:
             return
 
-        logger.info("rcv lns, pushing %d, %d", lat, lon)
+        logger.debug("rcv lns, pushing %d, %d", lat, lon)
 
         # format, LNS flags (lat n lon), latitude, longitude
         payload = struct.pack('<Hii', (1 << 2) | (0b01 << 7),

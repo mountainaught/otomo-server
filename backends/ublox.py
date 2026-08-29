@@ -2,7 +2,8 @@ import asyncio
 import logging
 from serial import Serial
 from pyubx2 import UBXReader
-from backends import ble, websocket
+from backends import ble
+from backends.websocket import manager
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +41,7 @@ class Ublox:
 
                 # consider changing ble to avoid having one thread await another
                 await ble.push_location(lat, lon)
-                websocket.queue({
+                await manager.broadcast({
                     "type": "position",
                     "lat": lat,
                     "lon": lon,
