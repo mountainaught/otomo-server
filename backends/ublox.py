@@ -1,8 +1,7 @@
 import asyncio
 from serial import Serial
 from pyubx2 import UBXReader
-
-import ble
+import ble, websocket
 
 class Ublox:
     def __init__(self):
@@ -33,8 +32,8 @@ class Ublox:
             if parsed_data.identity == "NAV-PVT":
                 lat, lon = parsed_data.lat, parsed_data.lon
                 await ble.push_location(lat, lon)
-                await ws.manager.broadcast({
+                await websocket.manager.broadcast({
                     "type": "position",
-                    "lat": fix.lat,
-                    "lon": fix.lon,
+                    "lat": lat,
+                    "lon": lon,
                 })

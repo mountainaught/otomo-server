@@ -1,11 +1,34 @@
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+import json
 import ble
 
 router = APIRouter()
 
+class ConnectionManager:
+    def __init__(self):
+        self.active: set[WebSocket] = set()
+
+    async def connect(self, websocket: WebSocket):
+        await websocket.accept()
+        self.active.add(websocket)
+
+    def disconnect(self, websocket: WebSocket):
+        self.active.discard(websocket)
+
+    async def broadcast(self, data: dict):
+        dead = set()
+        for ws in self.active:
+            try:
+                await ws.send_text(json.dumps(data))
+            except Exception:
+                dead.add(ws)
+        self.active -= dead
+
+manager = ConnectionManager()
+
 @router.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
-    await websocket.accept()
+    await manager.connect(websocket)
     try:
         while True:
             message = await websocket.receive_text()
