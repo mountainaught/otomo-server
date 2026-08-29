@@ -8,7 +8,7 @@ from backends import ble, websocket
 
 class Ublox:
     def __init__(self):
-        self.stream = Serial('/dev/ttyACM1', 9600)
+        self.stream = Serial('/dev/ttyACM0', 9600)
         self.ubx = UBXReader(self.stream)
         self._task = None
 
