@@ -1,8 +1,10 @@
+import logging
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 import json
 from backends import ble
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 class ConnectionManager:
@@ -12,12 +14,15 @@ class ConnectionManager:
     async def connect(self, websocket: WebSocket):
         await websocket.accept()
         self.active.add(websocket)
+        logger.info("added new websocket")
 
     def disconnect(self, websocket: WebSocket):
         self.active.discard(websocket)
+        logger.info("removed an websocket")
 
     async def broadcast(self, data: dict):
         dead = set()
+        logger.info("rcv lns, broadcasting %s", data)
         for ws in self.active:
             try:
                 await ws.send_text(json.dumps(data))

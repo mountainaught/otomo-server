@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import struct
 from bless import (
     BlessServer,
@@ -13,6 +14,8 @@ LNS_SERVICE = "00001819-0000-1000-8000-00805f9b34fb"
 LNS_LOC_CHAR = "00002a67-0000-1000-8000-00805f9b34fb"
 
 _server: BlessServer | None = None
+
+logger = logging.getLogger(__name__)
 
 
 async def start(loop: asyncio.AbstractEventLoop):
@@ -41,7 +44,7 @@ async def start(loop: asyncio.AbstractEventLoop):
     server = BlessServer(name="Five", loop=loop)
     await server.add_gatt(gatt)
     await server.start()
-
+    logger.info("ble started!")
     _server = server
 
 async def stop():
@@ -68,6 +71,8 @@ async def push(value):
 async def push_location(lat, lon):
     if _server is None:
         return
+
+    logger.info("rcv lns, pushing %d, %d", lat, lon)
 
     # format, LNS flags (lat n lon), latitude, longitude
     payload = struct.pack('<Hii', (1 << 2) | (0b01 << 7),
