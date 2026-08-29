@@ -9,7 +9,7 @@ from backends import websocket, ble
 from backends.ublox import Ublox
 
 ubx = Ublox()
-logging.basicConfig(level=logging.WARN)
+logging.basicConfig(level=logging.INFO)
 
 
 @asynccontextmanager

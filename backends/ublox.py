@@ -36,7 +36,7 @@ class Ublox:
 
             if parsed_data.identity == "NAV-PVT":
                 lat, lon = parsed_data.lat, parsed_data.lon
-                logger.info("ubx rcv: ", lat, lon, "")
+                logger.info("ubx rcv: %d, %d", lat, lon)
                 await ble.push_location(lat, lon)
                 await websocket.manager.broadcast({
                     "type": "position",
