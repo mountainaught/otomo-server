@@ -33,7 +33,7 @@ async def start(loop: asyncio.AbstractEventLoop):
             }
         },
         LNS_SERVICE: {
-            DATA_CHAR_UUID: {
+            LNS_LOC_CHAR: {
                 "Properties": GATTCharacteristicProperties.read,
                 "Permissions": GATTAttributePermissions.readable,
                 "Value": None,
