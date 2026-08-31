@@ -46,7 +46,7 @@
                 } if (data.type === "cmd") {
                     var messages = document.getElementById('command-log')
                     var new_list_element = document.createElement('li')
-                    var new_cmd = document.createTextNode(event.data.value)
+                    var new_cmd = document.createTextNode(data.value)
                     new_list_element.appendChild(new_cmd)
                     messages.appendChild(new_list_element)
                 }
