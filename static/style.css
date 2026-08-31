@@ -1,5 +1,7 @@
 body {
     font-family: sans-serif;
+    background: url("/static/yuno.png") no-repeat fixed left bottom;
+    background-size: cover;
 }
 
 main {
@@ -9,16 +11,15 @@ main {
     gap: 1em;
 }
 
-@media (max-width: 768px) {
-    main {
-        flex-direction: column;
-        gap: 1em;
-    }
-}
-
 a {
     text-decoration: none;
     color: white;
+}
+
+footer {
+    position: absolute;
+    left: 15px;
+    bottom: 5px;
 }
 
 .navbar, .mainstuff { border: 6px groove darkslategray; }
@@ -56,15 +57,4 @@ a {
     color: white;
     background: rgba(47,66,103, 0.5);
     backdrop-filter: blur(10px);
-}
-
-body {
-    background: url("/static/yuno.png") no-repeat fixed left bottom;
-    background-size: cover;
-}
-
-footer {
-    position: absolute;
-    left: 15px;
-    bottom: 5px;
 }
