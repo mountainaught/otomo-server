@@ -72,7 +72,7 @@ async def push_command(cmd):
         raise RuntimeError("server no runnington")
 
     characteristic = _server.get_characteristic(CMD_GREET_CHAR)
-    characteristic.value = bytes(cmd)
+    characteristic.value = bytearray(cmd, 'utf-8')
     _server.update_value(CMD_SERVICE, CMD_GREET_CHAR)
 
     return cmd
