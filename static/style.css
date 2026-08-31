@@ -22,6 +22,14 @@ footer {
     bottom: 5px;
 }
 
+button {
+    background-color: #2f4267;
+    color: white;
+    padding: 10px 20px;
+    border: 6px groove darkslategray;
+    cursor: pointer;
+}
+
 .navbar, .mainstuff { border: 6px groove darkslategray; }
 
 .navbar {

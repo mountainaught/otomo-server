@@ -12,12 +12,20 @@
                 </ul>
             </nav>
             <article class="mainstuff">
-                <h1>Live Position</h1>
+                <h2>Live Position</h2>
                 <p>Lat: <span id="lat">--</span></p>
                 <p>Lon: <span id="lon">--</span></p>
                 <h2>
                     more coming soon!!
                 </h2>
+            </article>
+            <article class="mainstuff">
+                <h1>Command</h1>
+                <button data-id="gimuriiiin">gimuriiiin</button>
+                <button data-id="kroniichiwaaaa">kronichiwaaa</button>
+                <button data-id="kiikkirikiii">kikkirikiii</button>
+                <p>command log</p>
+                <ul id="command-log"></ul>
             </article>
         </main>
 
@@ -35,8 +43,22 @@
                 if (data.type === "position") {
                     document.getElementById("lat").textContent = data.lat.toFixed(6);
                     document.getElementById("lon").textContent = data.lon.toFixed(6);
+                } if (data.type === "cmd") {
+                    var messages = document.getElementById('command-log')
+                    var message = document.createElement('li')
+                    var content = document.createTextNode(event.data)
+                    message.appendChild(content)
+                    messages.appendChild(message)
                 }
             };
+
+            document.body.addEventListener('click', (event) => {
+                if (event.target.matches('button[data-id]')) {
+                    const cmd = event.target.dataset.id;
+                    ws.send(cmd);
+                    event.preventDefault();
+                }
+            });
 
             ws.onclose = () => {
                 console.log("WebSocket closed");
