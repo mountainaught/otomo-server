@@ -51,6 +51,16 @@ async def start(loop: asyncio.AbstractEventLoop):
 
     server = BlessServer(name="Five", loop=loop)
     await server.add_gatt(gatt)
+    logger.info("REGISTERED:")
+    for service_uuid, characteristics in gatt.items():
+        logger.info(service_uuid)
+        for char_uuid in characteristics:
+            try:
+                char = server.get_characteristic(char_uuid)
+                logger.info("  ", char_uuid, "=>", char)
+            except Exception as e:
+                logger.info("  ", char_uuid, "=> ERROR:", repr(e))
+
     await server.start()
     logger.info("ble started!")
     _server = server
