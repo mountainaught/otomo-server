@@ -7,8 +7,8 @@ from bless import (
     GATTAttributePermissions,
 )
 
-SERVICE_UUID = "d10d951b-aecd-44f0-ad4d-42eaeb1106bd"
-DATA_CHAR_UUID = "51FF12BB-3ED8-46E5-B4F9-D64E2FEC021B"
+CMD_SERVICE = "d10d951b-aecd-44f0-ad4d-42eaeb1106bd"
+CMD_GREET_CHAR = "750a9aaf-bcc1-41be-9960-89ed077f944a"
 
 LNS_SERVICE = "00001819-0000-1000-8000-00805f9b34fb"
 LNS_LOC_CHAR = "00002a67-0000-1000-8000-00805f9b34fb"
@@ -35,9 +35,12 @@ async def start(loop: asyncio.AbstractEventLoop):
                 "Value": None,
             }
         },
-        SERVICE_UUID: {
-            DATA_CHAR_UUID: {
-                "Properties": GATTCharacteristicProperties.read,
+        CMD_SERVICE: {
+            CMD_GREET_CHAR: {
+                "Properties": (
+                        GATTCharacteristicProperties.read
+                        | GATTCharacteristicProperties.notify
+                ),
                 "Permissions": GATTAttributePermissions.readable,
                 "Value": None,
             }
@@ -64,15 +67,15 @@ def is_running():
     return _server is not None
 
 
-async def push(value):
+async def push_command(cmd):
     if _server is None:
         raise RuntimeError("server no runnington")
 
-    characteristic = _server.get_characteristic(DATA_CHAR_UUID)
-    characteristic.value = bytes([int(value)])
-    _server.update_value(SERVICE_UUID, DATA_CHAR_UUID)
+    characteristic = _server.get_characteristic(CMD_GREET_CHAR)
+    characteristic.value = bytes(cmd)
+    _server.update_value(CMD_SERVICE, CMD_GREET_CHAR)
 
-    return value
+    return cmd
 
 
 async def push_location(lat, lon):
