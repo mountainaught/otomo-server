@@ -1,6 +1,8 @@
 import asyncio
 import logging
 import struct
+from typing import Dict
+
 from bless import (
     BlessServer,
     GATTCharacteristicProperties,
@@ -24,7 +26,7 @@ async def start(loop: asyncio.AbstractEventLoop):
     if _server is not None:
         return
 
-    gatt = {
+    gatt: Dict = {
         LNS_SERVICE: {
             LNS_LOC_CHAR: {
                 "Properties": (
