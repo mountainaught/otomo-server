@@ -57,9 +57,9 @@ async def start(loop: asyncio.AbstractEventLoop):
         for char_uuid in characteristics:
             try:
                 char = server.get_characteristic(char_uuid)
-                logger.info("  ", char_uuid, "=>", char)
+                logger.info("  %s => %s", char_uuid, char)
             except Exception as e:
-                logger.info("  ", char_uuid, "=> ERROR:", repr(e))
+                logger.info("  => ERROR:", char_uuid, repr(e))
 
     await server.start()
     logger.info("ble started!")
