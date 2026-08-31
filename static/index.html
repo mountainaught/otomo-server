@@ -45,10 +45,10 @@
                     document.getElementById("lon").textContent = data.lon.toFixed(6);
                 } if (data.type === "cmd") {
                     var messages = document.getElementById('command-log')
-                    var message = document.createElement('li')
-                    var content = document.createTextNode(event.data)
-                    message.appendChild(content)
-                    messages.appendChild(message)
+                    var new_list_element = document.createElement('li')
+                    var new_cmd = document.createTextNode(event.data.value)
+                    new_list_element.appendChild(new_cmd)
+                    messages.appendChild(new_list_element)
                 }
             };
 
