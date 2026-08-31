@@ -9,7 +9,7 @@ from bless import (
     GATTAttributePermissions,
 )
 
-CMD_SERVICE = "d10d951b-aecd-44f0-ad4d-42eaeb1106bd"
+CMD_SERVICE = "ad23266b-4eb2-47f4-9cf7-6d17c9ab3e2d"
 CMD_GREET_CHAR = "750a9aaf-bcc1-41be-9960-89ed077f944a"
 
 LNS_SERVICE = "00001819-0000-1000-8000-00805f9b34fb"
