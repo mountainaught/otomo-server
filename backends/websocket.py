@@ -45,7 +45,7 @@ async def websocket_endpoint(websocket: WebSocket):
         while True:
             message = await websocket.receive_text()
             # value = await ble.push(message)
-            await manager.broadcast({"type": "cmd", "value": value})
+            await manager.broadcast({"type": "cmd", "value": message})
 
     except WebSocketDisconnect:
         pass
