@@ -1,0 +1,70 @@
+body {
+    font-family: sans-serif;
+}
+
+main {
+    padding: 1em;
+    display: flex;
+    flex-direction: row;
+    gap: 1em;
+}
+
+@media (max-width: 768px) {
+    main {
+        flex-direction: column;
+        gap: 1em;
+    }
+}
+
+a {
+    text-decoration: none;
+    color: white;
+}
+
+.navbar, .mainstuff { border: 6px groove darkslategray; }
+
+.navbar {
+    height: fit-content;
+    background: #2f4267;
+
+    ul {
+        margin: 4px;
+        padding: 0;
+    }
+
+    li {
+        padding: 6px 0;
+        min-width: 8rem;
+        text-align: center;
+        list-style: none;
+        font-size: large;
+
+        background-color: #2f4267;
+        a { color: #734c59; }
+    }
+
+    li:hover {
+        background-color: #734c59;
+        a { color: #2f4267; }
+    }
+}
+
+
+.mainstuff {
+    max-width: 800px;
+    padding: 2rem;
+    color: white;
+    background: rgba(47,66,103, 0.5);
+    backdrop-filter: blur(10px);
+}
+
+body {
+    background: url("/static/yuno.png") no-repeat fixed left bottom;
+    background-size: cover;
+}
+
+footer {
+    position: absolute;
+    left: 15px;
+    bottom: 5px;
+}

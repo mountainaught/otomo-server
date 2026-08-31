@@ -1,12 +1,25 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>hello :3</title>
+        <title>otomo server</title>
+        <link rel="stylesheet" href="/static/style.css">
     </head>
     <body>
-        <h1>Live Position</h1>
-        <p>Lat: <span id="lat">--</span></p>
-        <p>Lon: <span id="lon">--</span></p>
+        <main>
+            <nav class="navbar">
+                <ul>
+                    <li>hi!</li>
+                </ul>
+            </nav>
+            <article class="mainstuff">
+                <h1>Live Position</h1>
+                <p>Lat: <span id="lat">--</span></p>
+                <p>Lon: <span id="lon">--</span></p>
+                <h2>
+                    more coming soon!!
+                </h2>
+            </article>
+        </main>
 
         <script>
             const ws = new WebSocket(`ws://${location.host}/ws`);
@@ -28,6 +41,9 @@
             ws.onclose = () => {
                 console.log("WebSocket closed");
             };
-    </script>
+        </script>
     </body>
+    <footer>
+        <p>otomo-display alpha ver.</p>
+    </footer>
 </html>
