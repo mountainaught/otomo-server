@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from serial import Serial
+from serial import Serial, SerialException
 from pyubx2 import UBXReader
 from backends import ble
 from backends.websocket import manager
@@ -10,13 +10,22 @@ logger = logging.getLogger(__name__)
 
 class Ublox:
     def __init__(self):
-        self.stream = Serial('/dev/ttyACM0', 9600)
-        self.ubx = UBXReader(self.stream)
+        # add error handling for missing device
+        self.stream = None
+        self.ubx = None
         self._task = None
 
     def start(self):
+        try:
+            self.stream = Serial('/dev/ttyACM0', 9600)
+        except SerialException:
+            logger.warning("no serial device present. skipping.")
+            return False
+
+        self.ubx = UBXReader(self.stream)
         logger.info("ubx started!")
         self._task = asyncio.create_task(self._run())
+        return True
 
     async def stop(self):
         if self._task is not None:
