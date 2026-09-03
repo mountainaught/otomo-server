@@ -2,18 +2,25 @@ body {
     font-family: sans-serif;
     background: url("/static/yuno.png") no-repeat fixed left bottom;
     background-size: cover;
-}
 
-main {
     padding: 1em;
     display: flex;
     flex-direction: row;
     gap: 1em;
 }
 
-a {
-    text-decoration: none;
-    color: white;
+/* tags */
+main, section {
+    display: flex;
+    gap: 1rem;
+
+    #left {
+        flex-direction: column;
+    }
+}
+
+nav, article {
+    border: 6px groove darkslategray;
 }
 
 footer {
@@ -22,19 +29,12 @@ footer {
     bottom: 5px;
 }
 
-button {
-    background-color: #2f4267;
-    color: white;
-    padding: 10px 20px;
-    border: 6px groove darkslategray;
-    cursor: pointer;
-}
-
-.navbar, .mainstuff { border: 6px groove darkslategray; }
-
-.navbar {
+/* classes */
+.status {
     height: fit-content;
+    color: white;
     background: #2f4267;
+    width: 170px;
 
     ul {
         margin: 4px;
@@ -44,25 +44,49 @@ button {
     li {
         padding: 6px 0;
         min-width: 8rem;
-        text-align: center;
+        text-align: left;
         list-style: none;
         font-size: large;
-
-        background-color: #2f4267;
-        a { color: #734c59; }
     }
 
-    li:hover {
+    .status-title {
+        text-align: center;
+        text-decoration: underline;
+    }
+
+    .button:hover {
         background-color: #734c59;
-        a { color: #2f4267; }
     }
 }
 
 
-.mainstuff {
-    max-width: 800px;
-    padding: 2rem;
-    color: white;
-    background: rgba(47,66,103, 0.5);
-    backdrop-filter: blur(10px);
+.subsystems {
+    h3 {
+        margin: 0;
+    }
+
+    article {
+        max-width: 800px;
+        padding: 1rem;
+        color: white;
+        background: rgba(47,66,103, 0.5);
+        backdrop-filter: blur(10px);
+    }
+
+    button {
+        background-color: #2f4267;
+        color: white;
+        padding: 5px 10px;
+        border: 6px groove darkslategray;
+        cursor: pointer;
+    }
+
+    #subsys-gps-data {
+        display: flex;
+        flex-direction: row;
+
+        div {
+            padding: 0 4rem 0 0;
+        }
+    }
 }

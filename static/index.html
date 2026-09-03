@@ -5,25 +5,68 @@
         <link rel="stylesheet" href="/static/style.css">
     </head>
     <body>
+    <nav class="status">
+            <ul>
+                <li class="status-title">status display!!</li>
+                <li></li>
+                <li class="status-title">system:</li>
+                <li>cpu usage: <span id="cpu-usage">--</span></li>
+                <li>cpu temp: <span id="cpu-temp">--</span></li>
+                <li>mem usage: <span id="mem-usage">--</span></li>
+                <li></li>
+                <li class="status-title">subsystems:</li>
+                <li class="button">ble status: <span id="ble-status">--</span></li>
+                <li class="button">gps status: <span id="gps-status">--</span></li>
+                <li class="button">esp status: <span id="esp-status">--</span></li>
+            </ul>
+        </nav>
         <main>
-            <nav class="navbar">
-                <ul>
-                    <li>hi!</li>
-                </ul>
-            </nav>
-            <article class="mainstuff">
-                <h2>Live Position</h2>
-                <p>Lat: <span id="lat">--</span></p>
-                <p>Lon: <span id="lon">--</span></p>
-            </article>
-            <article class="mainstuff">
-                <h1>Command</h1>
-                <button data-id="gimuriiiin">gimuriiiin</button>
-                <button data-id="kroniichiwaaaa">kronichiwaaa</button>
-                <button data-id="kiikkirikiii">kikkirikiii</button>
-                <p>command log</p>
-                <ul id="command-log"></ul>
-            </article>
+            <section id="left" class="subsystems">
+                <article id="subsys-gps">
+                    <h3>gps</h3>
+                    <div id="subsys-gps-data">
+                        <div>
+                            <p>lat: <span id="lat">--</span></p>
+                            <p>lon: <span id="lon">--</span></p>
+                        </div>
+                        <div>
+                            <p>alt: <span id="alt">--</span></p>
+                            <p>spd: <span id="spd">--</span></p>
+                        </div>
+                    </div>
+                </article>
+
+                <article id="subsys-esp">
+                    <h3>esp</h3>
+
+                    <div id="subsys-esp-status">
+                        <p>station name: <span id="subsys-esp-name">--</span></p>
+                        <p>connections: <span id="subsys-esp-conns">--</span></p>
+                        <p>logins acquired: <span id="subsys-esp-logins">--</span></p>
+                    </div>
+
+                    <div id="subsys-esp-cmds">
+                        <button id="subsys-esp-toggle" data-id="esp-toggle">on/off</button>
+                        <button id="subsys-esp-chg" data-id="esp-chg">change html</button>
+                    </div>
+
+                    <div id="subsys-esp-list">
+                        <!-- figure out how to make a list here-->
+                    </div>
+                </article>
+            </section>
+            <section class="subsystems">
+                <article id="subsys-cmd">
+                    <h3>commands</h3>
+                    <p>to zenless: </p>
+                    <button data-id="gimuriiiin">gimuriiiin</button>
+                    <button data-id="kroniichiwaaaa">kronichiwaaa</button>
+                    <p>to elastic: </p>
+                    <button>kikkirikiiii</button>
+                    <p>command log</p>
+                    <ul id="command-log"></ul>
+                </article>
+            </section>
         </main>
 
         <script>
@@ -40,12 +83,16 @@
                 if (data.type === "position") {
                     document.getElementById("lat").textContent = data.lat.toFixed(6);
                     document.getElementById("lon").textContent = data.lon.toFixed(6);
-                } if (data.type === "cmd") {
+                } else if (data.type === "cmd") {
                     var messages = document.getElementById('command-log')
                     var new_list_element = document.createElement('li')
                     var new_cmd = document.createTextNode(data.value)
                     new_list_element.appendChild(new_cmd)
                     messages.appendChild(new_list_element)
+                } else if (data.type === "status") {
+
+                } else if (data.type === "esp") {
+
                 }
             };
 
