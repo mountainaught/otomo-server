@@ -3,6 +3,7 @@
     <head>
         <title>otomo server</title>
         <link rel="stylesheet" href="/static/style.css">
+        <script src="/static/index.js" defer></script>
     </head>
     <body>
     <nav class="status">
@@ -24,6 +25,7 @@
             <section id="left" class="subsystems">
                 <article id="subsys-gps">
                     <h3>gps</h3>
+
                     <div id="subsys-gps-data">
                         <div>
                             <p>lat: <span id="lat">--</span></p>
@@ -37,17 +39,14 @@
                 </article>
 
                 <article id="subsys-esp">
-                    <h3>esp</h3>
 
                     <div id="subsys-esp-status">
+                        <h3>esp</h3>
                         <p>station name: <span id="subsys-esp-name">--</span></p>
                         <p>connections: <span id="subsys-esp-conns">--</span></p>
                         <p>logins acquired: <span id="subsys-esp-logins">--</span></p>
-                    </div>
-
-                    <div id="subsys-esp-cmds">
                         <button id="subsys-esp-toggle" data-id="esp-toggle">on/off</button>
-                        <button id="subsys-esp-chg" data-id="esp-chg">change html</button>
+                        <button id="subsys-esp-chg" data-id="esp-chg">reload</button>
                     </div>
 
                     <div id="subsys-esp-list">
@@ -58,56 +57,19 @@
             <section class="subsystems">
                 <article id="subsys-cmd">
                     <h3>commands</h3>
-                    <p>to zenless: </p>
-                    <button data-id="gimuriiiin">gimuriiiin</button>
-                    <button data-id="kroniichiwaaaa">kronichiwaaa</button>
-                    <p>to elastic: </p>
-                    <button>kikkirikiiii</button>
+
+                    <div id="subsys-cmd-buttons">
+                        <p>to zenless: </p>
+                        <button data-id="gimuriiiin">gimuriiiin</button>
+                        <button data-id="kroniichiwaaaa">kronichiwaaa</button>
+                    </div>
                     <p>command log</p>
-                    <ul id="command-log"></ul>
+                    <div id="subsys-cmd-log">
+                        <!-- filled with logs during runtime -->
+                    </div>
                 </article>
             </section>
         </main>
-
-        <script>
-            const ws = new WebSocket(`ws://${location.host}/ws`);
-
-            ws.onmessage = (event) => {
-                let data;
-                try {
-                    data = JSON.parse(event.data);
-                } catch {
-                    return; // ignore non-JSON messages (like your text echo)
-                }
-
-                if (data.type === "position") {
-                    document.getElementById("lat").textContent = data.lat.toFixed(6);
-                    document.getElementById("lon").textContent = data.lon.toFixed(6);
-                } else if (data.type === "cmd") {
-                    var messages = document.getElementById('command-log')
-                    var new_list_element = document.createElement('li')
-                    var new_cmd = document.createTextNode(data.value)
-                    new_list_element.appendChild(new_cmd)
-                    messages.appendChild(new_list_element)
-                } else if (data.type === "status") {
-
-                } else if (data.type === "esp") {
-
-                }
-            };
-
-            document.body.addEventListener('click', (event) => {
-                if (event.target.matches('button[data-id]')) {
-                    const cmd = event.target.dataset.id;
-                    ws.send(cmd);
-                    event.preventDefault();
-                }
-            });
-
-            ws.onclose = () => {
-                console.log("WebSocket closed");
-            };
-        </script>
     </body>
     <footer>
         <p class="clickable" onclick="location.reload()">otomo-display alpha ver.</p>

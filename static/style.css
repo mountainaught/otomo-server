@@ -9,8 +9,11 @@ body {
     gap: 1em;
 }
 
-/* tags */
+/* tags - overall styling rules */
 main, section {
+    width: 100%;
+    box-sizing: border-box;
+
     display: flex;
     gap: 1rem;
 
@@ -19,8 +22,22 @@ main, section {
     }
 }
 
-nav, article {
+nav, article, button {
+    color: white;
+    background: rgba(47,66,103, 0.5);
     border: 6px groove darkslategray;
+}
+
+article {
+    min-width: 100%;
+    box-sizing: border-box;
+    padding: 1rem;
+    backdrop-filter: blur(10px);
+}
+
+button {
+    padding: 5px 10px;
+    cursor: pointer;
 }
 
 footer {
@@ -29,12 +46,10 @@ footer {
     bottom: 5px;
 }
 
-/* classes */
+/* classes - more precise rules for the two areas */
 .status {
     height: fit-content;
-    color: white;
-    background: #2f4267;
-    width: 170px;
+    min-width: 170px;
 
     ul {
         margin: 4px;
@@ -65,28 +80,45 @@ footer {
         margin: 0;
     }
 
-    article {
-        max-width: 800px;
-        padding: 1rem;
-        color: white;
-        background: rgba(47,66,103, 0.5);
-        backdrop-filter: blur(10px);
-    }
-
-    button {
-        background-color: #2f4267;
-        color: white;
-        padding: 5px 10px;
-        border: 6px groove darkslategray;
-        cursor: pointer;
-    }
-
     #subsys-gps-data {
-        display: flex;
-        flex-direction: row;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
 
         div {
             padding: 0 4rem 0 0;
         }
+    }
+
+    #subsys-esp {
+        display: flex;
+        flex-direction: row;
+        gap: 0.25rem;
+    }
+
+    #subsys-esp-status {
+        flex: 1;
+    }
+
+    #subsys-cmd {
+        display: flex;
+        flex-direction: column;
+    }
+
+    #subsys-cmd-log, #subsys-esp-list {
+        /* layout */
+        display: flex;
+        flex: 1;
+        min-height: fit-content;
+        box-sizing: border-box;
+        overflow-y: auto;
+        overflow-x: hidden;
+
+        /* design */
+        border: 6px groove darkslategray;
+        background: white;
+        font-family: monospace;
+        font-size: 13px; color: #222;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
     }
 }
