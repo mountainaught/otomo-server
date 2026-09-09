@@ -6,7 +6,7 @@
         <script src="/static/index.js" defer></script>
     </head>
     <body>
-    <nav class="status">
+        <nav class="status">
             <ul>
                 <li class="status-title">status display!!</li>
                 <li></li>
@@ -16,9 +16,9 @@
                 <li>mem usage: <span id="mem-usage">--</span></li>
                 <li></li>
                 <li class="status-title">subsystems:</li>
-                <li class="button">ble status: <span id="ble-status">--</span></li>
-                <li class="button">gps status: <span id="gps-status">--</span></li>
-                <li class="button">esp status: <span id="esp-status">--</span></li>
+                <li class="button">ble status: <span id="status-ble">--</span></li>
+                <li class="button">gps status: <span id="status-gps">--</span></li>
+                <li class="button">esp status: <span id="status-esp">--</span></li>
             </ul>
         </nav>
         <main>
@@ -28,12 +28,12 @@
 
                     <div id="subsys-gps-data">
                         <div>
-                            <p>lat: <span id="lat">--</span></p>
-                            <p>lon: <span id="lon">--</span></p>
+                            <p>lat: <span id="subsys-gps-lat">--</span></p>
+                            <p>lon: <span id="subsys-gps-lon">--</span></p>
                         </div>
                         <div>
-                            <p>alt: <span id="alt">--</span></p>
-                            <p>spd: <span id="spd">--</span></p>
+                            <p>alt: <span id="subsys-gps-alt">--</span></p>
+                            <p>spd: <span id="subsys-gps-spd">--</span></p>
                         </div>
                     </div>
                 </article>
@@ -50,7 +50,7 @@
                     </div>
 
                     <div id="subsys-esp-list">
-                        <!-- figure out how to make a list here-->
+                        <!-- updated with html list -->
                     </div>
                 </article>
             </section>

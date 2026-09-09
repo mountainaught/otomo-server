@@ -48,19 +48,21 @@ ws.onmessage = (event) => {
         return; // ignore non-JSON messages (like your text echo)
     }
 
-    if (data.type === "position") {
-        document.getElementById("lat").textContent = data.lat.toFixed(6);
-        document.getElementById("lon").textContent = data.lon.toFixed(6);
-    } else if (data.type === "cmd") {
-        var messages = document.getElementById('command-log')
-        var new_list_element = document.createElement('li')
-        var new_cmd = document.createTextNode(data.value)
-        new_list_element.appendChild(new_cmd)
-        messages.appendChild(new_list_element)
-    } else if (data.type === "status") {
-
+    if (data.type === "status") {
+        document.getElementById(data.id).textContent = data.value;
+    } else if (data.type === "position") {
+        document.getElementById("subsys-gps-lat").textContent = data.gps-lat.toFixed(6);
+        document.getElementById("subsys-gps-lon").textContent = data.gps-lon.toFixed(6);
+        document.getElementById("subsys-gps-alt").textContent = data.gps-alt.toFixed(2);
+        document.getElementById("subsys-gps-spd").textContent = data.gps-alt.toFixed(2);
     } else if (data.type === "esp") {
 
+    } else if (data.type === "cmd") {
+        let messages = document.getElementById('command-log')
+        let new_list_element = document.createElement('li')
+        let new_cmd = document.createTextNode(data.value)
+        new_list_element.appendChild(new_cmd)
+        messages.appendChild(new_list_element)
     }
 };
 

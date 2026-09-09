@@ -33,7 +33,6 @@ class ESP32:
                 pass
         self.stream.close()
 
-
     async def _run(self):
         loop = asyncio.get_running_loop()
         while True:

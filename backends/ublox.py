@@ -20,10 +20,20 @@ class Ublox:
             self.stream = Serial('/dev/ttyACM0', 9600)
         except SerialException:
             logger.warning("no serial device present. skipping.")
+            manager.broadcast({
+                "type": "status",
+                "id": "status-esp",
+                "status": "FAULT"
+            })
             return False
 
         self.ubx = UBXReader(self.stream)
         logger.info("ubx started!")
+        manager.broadcast({
+            "type": "status",
+            "id": "status-esp",
+            "status": "OK"
+        })
         self._task = asyncio.create_task(self._run())
         return True
 
@@ -52,6 +62,6 @@ class Ublox:
                 await ble.push_location(lat, lon)
                 await manager.broadcast({
                     "type": "position",
-                    "lat": lat,
-                    "lon": lon,
+                    "gps-lat": lat,
+                    "gps-lon": lon,
                 })
