@@ -2,6 +2,8 @@ import asyncio
 import logging
 from serial import Serial, SerialException
 
+from backends.websocket import manager
+
 logger = logging.getLogger(__name__)
 
 
@@ -10,19 +12,29 @@ class ESP32:
         self.stream = None
         self._task = None
 
-    def start(self):
+    async def start(self):
         logger.info("connecting to esp32...")
         try:
             self.stream = Serial('/dev/ttyUSB0', 115200)
         except SerialException:
             logger.error("no serial device present. skipping.")
+            await manager.broadcast({
+                "type": "status",
+                "id": "status-esp",
+                "value": "FAULT"
+            })
             return
 
-        asyncio.sleep(2)
+        await asyncio.sleep(2)
         self.stream.reset_input_buffer()
-
         logger.info("esp connected!")
         self._task = asyncio.create_task(self._run())
+
+        await manager.broadcast({
+            "type": "status",
+            "id": "status-esp",
+            "value": "OK"
+        })
 
     async def stop(self):
         if self._task is not None:
@@ -40,15 +52,3 @@ class ESP32:
 
             if parsed_data is None:
                 continue
-
-            if parsed_data.identity == "NAV-PVT":
-                lat, lon = parsed_data.lat, parsed_data.lon
-                logger.info("ubx rcv: %d, %d", lat, lon)
-
-                # consider changing ble to avoid having one thread await another
-                await ble.push_location(lat, lon)
-                await manager.broadcast({
-                    "type": "position",
-                    "lat": lat,
-                    "lon": lon,
-                })

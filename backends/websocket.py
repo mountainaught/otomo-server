@@ -11,20 +11,35 @@ logger = logging.getLogger(__name__)
 class ConnectionManager:
     def __init__(self):
         self.active: set[WebSocket] = set()
+        self.queue = []
 
     async def connect(self, websocket: WebSocket):
         await websocket.accept()
         self.active.add(websocket)
         logger.info("added new websocket")
 
+        if self.queue:
+            for data in self.queue:
+                logger.debug("dispatching from queue: %s", data)
+                await websocket.send_json(data)
+            self.queue.clear()
+
     def disconnect(self, websocket: WebSocket):
         self.active.discard(websocket)
         logger.info("removed websocket")
 
     async def broadcast(self, data: dict):
-        logger.debug("rcv lns, broadcasting %s", data)
         dead = set()
 
+        if not self.active:
+            logger.debug(f"no active websocket, adding {data} to queue")
+            if data.get("type") != "status":
+                return
+
+            self.queue.append(data)
+            return
+
+        logger.debug("rcv data, broadcasting %s", data)
         for ws in self.active.copy():
             try:
                 await ws.send_json(data)

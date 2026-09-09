@@ -15,24 +15,24 @@ class Ublox:
         self.ubx = None
         self._task = None
 
-    def start(self):
+    async def start(self):
         try:
-            self.stream = Serial('/dev/ttyACM0', 9600)
+            self.stream = Serial('/dev/ttyACM1', 9600)
         except SerialException:
             logger.warning("no serial device present. skipping.")
-            manager.broadcast({
+            await manager.broadcast({
                 "type": "status",
-                "id": "status-esp",
-                "status": "FAULT"
+                "id": "status-gps",
+                "value": "FAULT"
             })
             return False
 
         self.ubx = UBXReader(self.stream)
         logger.info("ubx started!")
-        manager.broadcast({
+        await manager.broadcast({
             "type": "status",
-            "id": "status-esp",
-            "status": "OK"
+            "id": "status-gps",
+            "value": "OK"
         })
         self._task = asyncio.create_task(self._run())
         return True
