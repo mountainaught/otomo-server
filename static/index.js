@@ -28,14 +28,6 @@ function updateTargets(targets) {
     }
 }
 
-sendButton.addEventListener("click", () => {
-    if (selectedTarget === null) {
-        return;
-    }
-
-    websocket.send(selectedTarget);
-});
-
 */
 
 const ws = new WebSocket(`ws://${location.host}/ws`);
@@ -50,7 +42,7 @@ ws.onmessage = (event) => {
 
     if (data.type === "status") {
         document.getElementById(data.id).textContent = data.value;
-    } else if (data.type === "position") {
+    } else if (data.type === "lns") {
         document.getElementById("subsys-gps-lat").textContent = data.gps-lat.toFixed(6);
         document.getElementById("subsys-gps-lon").textContent = data.gps-lon.toFixed(6);
         document.getElementById("subsys-gps-alt").textContent = data.gps-alt.toFixed(2);

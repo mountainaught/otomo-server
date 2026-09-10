@@ -2,6 +2,7 @@ import asyncio
 import logging
 from serial import Serial, SerialException
 
+from backends.bus import bus
 from backends.websocket import manager
 
 logger = logging.getLogger(__name__)
@@ -12,17 +13,17 @@ class ESP32:
         self.stream = None
         self._task = None
 
-    async def start(self):
+    async def start(self, DATA=None):
         logger.info("connecting to esp32...")
         try:
             self.stream = Serial('/dev/ttyUSB0', 115200)
         except SerialException:
             logger.error("no serial device present. skipping.")
-            await manager.broadcast({
+            await (bus.dispatch(DATA.WS, {
                 "type": "status",
                 "id": "status-esp",
                 "value": "FAULT"
-            })
+            }))
             return
 
         await asyncio.sleep(2)

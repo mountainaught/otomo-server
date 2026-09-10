@@ -1,8 +1,8 @@
+import asyncio
 import logging
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from uvicorn.protocols.utils import ClientDisconnected
-
-from backends import ble
+from backends.bus import bus, DEST
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -27,6 +27,9 @@ class ConnectionManager:
     def disconnect(self, websocket: WebSocket):
         self.active.discard(websocket)
         logger.info("removed websocket")
+
+    def handle_bus(self, data: dict):
+        asyncio.create_task(self.broadcast(data))
 
     async def broadcast(self, data: dict):
         dead = set()
@@ -59,8 +62,10 @@ async def websocket_endpoint(websocket: WebSocket):
     try:
         while True:
             message = await websocket.receive_text()
-            value = await ble.push_command(message)
-            await manager.broadcast({"type": "cmd", "value": value})
+            logger.info("received message: %s from websocket", message)
+            data = {"type": "cmd", "value": message}
+            bus.dispatch(DEST.BLE, data=data)
+            await manager.broadcast(data)
 
     except WebSocketDisconnect:
         pass
