@@ -28,6 +28,14 @@ function updateTargets(targets) {
     }
 }
 
+sendButton.addEventListener("click", () => {
+    if (selectedTarget === null) {
+        return;
+    }
+
+    websocket.send(selectedTarget);
+});
+
 */
 
 const ws = new WebSocket(`ws://${location.host}/ws`);
@@ -50,11 +58,10 @@ ws.onmessage = (event) => {
     } else if (data.type === "esp") {
 
     } else if (data.type === "cmd") {
-        let messages = document.getElementById('command-log')
-        let new_list_element = document.createElement('li')
-        let new_cmd = document.createTextNode(data.value)
-        new_list_element.appendChild(new_cmd)
-        messages.appendChild(new_list_element)
+        let cmd_log = document.getElementById('subsys-cmd-log')
+        let cmd_item = document.createElement('div')
+        cmd_item.textContent = data.value
+        cmd_log.appendChild(cmd_item)
     }
 };
 
