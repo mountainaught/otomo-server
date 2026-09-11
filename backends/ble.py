@@ -85,9 +85,12 @@ class BLE:
         if data_type == "cmd":
             asyncio.create_task(self._push_command(data.get("value")))
         elif data_type == "lns":
-            lat = data.get("gps-lat")
-            lon = data.get("gps-lon")
-            asyncio.create_task(self._push_location(lat, lon))
+            asyncio.create_task(self._push_location(
+                data.get("lat"),
+                data.get("lon"),
+                data.get("alt"),
+                data.get("spd"),
+                data.get("fix")))
 
     async def _push_command(self, cmd):
         """sends a command to the device running otomo-display. what the commands are is TBD"""
@@ -96,13 +99,19 @@ class BLE:
         characteristic.value = bytearray(cmd, 'utf-8')
         self._server.update_value(CMD_SERVICE, CMD_GREET_CHAR)
 
-    async def _push_location(self, lat, lon):
+    async def _push_location(self, lat, lon, alt, spd, fix):
         """relays location, speed and altitude info from ublox to otomo-display"""
-        logger.debug("rcv lns, pushing %d, %d", lat, lon)
+        logger.debug("rcv lns, pushing lat %d, lon %d, alt %d, spd %d, fix %d", lat, lon, alt, spd, fix)
 
-        # format, LNS flags (lat n lon), latitude, longitude
-        payload = struct.pack('<Hii', (1 << 2) | (0b01 << 7),
-                              int(lat * 1e7), int(lon * 1e7))
+        # flags:  0x00 spd | 0x02 lat/lon | 0x03 alt | 0x07/0x08 fix (enabled)
+        flags = ((1 << 0) | (1 << 2) | (1 << 3) | (fix << 7))
+
+        # format, LNS flags, latitude, longitude, altitude, speed
+        payload = struct.pack(
+            "<HiiiH", flags,
+            int(lat * 1e7), int(lon * 1e7),
+            int(alt * 100), int(spd * 100)
+        )
 
         char = self._server.get_characteristic(LNS_LOC_CHAR)
         char.value = bytearray(payload)

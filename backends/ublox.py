@@ -15,7 +15,7 @@ class Ublox:
 
     async def start(self):
         try:
-            self.stream = Serial('/dev/ttyACM0', 9600)
+            self.stream = Serial('/dev/cu.usbmodem1101', 9600)
         except SerialException:
             logger.warning("no serial device present. skipping.")
             bus.dispatch(DEST.WS, data={
@@ -27,7 +27,7 @@ class Ublox:
 
         self.ubx = UBXReader(self.stream)
         logger.info("ubx started!")
-        bus.dispatch(DEST.WS, {
+        bus.dispatch(DEST.WS, data={
             "type": "status",
             "id": "status-gps",
             "value": "OK"
@@ -54,11 +54,16 @@ class Ublox:
 
             if parsed_data.identity == "NAV-PVT":
                 lat, lon = parsed_data.lat, parsed_data.lon
+                alt = parsed_data.hMSL / 1000.0  # meters
+                spd = parsed_data.gSpeed * 0.0036  # km/h
+                fix = 1 if (parsed_data.gnssFixOk and parsed_data.fixType >= 2) else 0
                 logger.info("ubx rcv: %d, %d", lat, lon)
 
-                # consider changing ble to avoid having one thread await another
-                bus.dispatch(DEST.BLE, DEST.WS, {
+                bus.dispatch(DEST.BLE, DEST.WS, data={
                     "type": "lns",
-                    "gps-lat": lat,
-                    "gps-lon": lon
+                    "lat": lat,
+                    "lon": lon,
+                    "alt": alt,
+                    "spd": spd,
+                    "fix": fix
                 })

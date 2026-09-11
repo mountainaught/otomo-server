@@ -44,6 +44,7 @@ ws.onmessage = (event) => {
     let data;
     try {
         data = JSON.parse(event.data);
+        console.log(data);
     } catch {
         return; // ignore non-JSON messages (like your text echo)
     }
@@ -51,10 +52,11 @@ ws.onmessage = (event) => {
     if (data.type === "status") {
         document.getElementById(data.id).textContent = data.value;
     } else if (data.type === "lns") {
-        document.getElementById("subsys-gps-lat").textContent = data.gps-lat.toFixed(6);
-        document.getElementById("subsys-gps-lon").textContent = data.gps-lon.toFixed(6);
-        document.getElementById("subsys-gps-alt").textContent = data.gps-alt.toFixed(2);
-        document.getElementById("subsys-gps-spd").textContent = data.gps-alt.toFixed(2);
+        document.getElementById("subsys-gps-lat").textContent = data.lat.toFixed(5);
+        document.getElementById("subsys-gps-lon").textContent = data.lon.toFixed(5);
+        document.getElementById("subsys-gps-alt").textContent = data.alt.toFixed(2);
+        document.getElementById("subsys-gps-spd").textContent = data.spd.toFixed(2);
+        document.getElementById("status-gps").textContent = data.fix === 1 ? "OK" : "NOFIX";
     } else if (data.type === "esp") {
 
     } else if (data.type === "cmd") {
