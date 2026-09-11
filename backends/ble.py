@@ -1,3 +1,5 @@
+# todo: add a connection state check to see if device is connected, update ws status.
+
 import asyncio
 import logging
 import struct
@@ -24,6 +26,7 @@ class BLE:
         self._server: BlessServer | None = None
 
     async def start(self):
+        """ble start. registers GATT services, starts bless shell, done."""
         if self._server is not None:
             return
 
@@ -50,48 +53,34 @@ class BLE:
             }
         }
 
-        server = BlessServer(name="Five", loop=asyncio.get_running_loop())
+        server = BlessServer(name="otomo", loop=asyncio.get_running_loop())
         await server.add_gatt(gatt)
-        fault = False
-
-        logger.info("REGISTERED:")
-        for service_uuid, characteristics in gatt.items():
-            logger.info(service_uuid)
-            for char_uuid in characteristics:
-                try:
-                    char = server.get_characteristic(char_uuid)
-                    logger.info("  %s => %s", char_uuid, char)
-                except Exception as e:
-                    logger.info("  => ERROR:", char_uuid, repr(e))
-                    fault = True
-
         await server.start()
 
-        if fault:
-            logger.info("ble started with errors")
-            bus.dispatch(DEST.WS, data={
-                "type": "status",
-                "id": "status-ble",
-                "value": "FAULT"
-            })
-        else:
-            logger.info("ble started!")
-            bus.dispatch(DEST.WS, data={
-                "type": "status",
-                "id": "status-ble",
-                "value": "OK"
-            })
+        logger.info("ble started!")
+        bus.dispatch(DEST.WS, data={
+            "type": "status",
+            "id": "status-ble",
+            "value": "DISC"
+        })
 
         self._server = server
 
     async def stop(self):
+        """stops the ble innit"""
         if self._server is None:
             return
 
         await self._server.stop()
         self._server = None
 
-    def handle_message(self, data):
+    def handle_bus(self, data):
+        """backend bus handler. acts as a static dispatcher for the async pushers"""
+        if self._server is None:
+            logger.error("ble not running, can't push data %s of type %s",
+                         data.get("value"), data.get("type"))
+            return
+
         data_type = data.get("type")
         if data_type == "cmd":
             asyncio.create_task(self._push_command(data.get("value")))
@@ -101,28 +90,20 @@ class BLE:
             asyncio.create_task(self._push_location(lat, lon))
 
     async def _push_command(self, cmd):
-        if self._server is None:
-            logger.error("ble not running, can't push cmd %s", cmd)
-
+        """sends a command to the device running otomo-display. what the commands are is TBD"""
         logger.debug("rcv cmd, pushing %s", cmd)
         characteristic = self._server.get_characteristic(CMD_GREET_CHAR)
         characteristic.value = bytearray(cmd, 'utf-8')
         self._server.update_value(CMD_SERVICE, CMD_GREET_CHAR)
 
     async def _push_location(self, lat, lon):
-        try:
-            if self._server is None:
-                return
+        """relays location, speed and altitude info from ublox to otomo-display"""
+        logger.debug("rcv lns, pushing %d, %d", lat, lon)
 
-            logger.debug("rcv lns, pushing %d, %d", lat, lon)
+        # format, LNS flags (lat n lon), latitude, longitude
+        payload = struct.pack('<Hii', (1 << 2) | (0b01 << 7),
+                              int(lat * 1e7), int(lon * 1e7))
 
-            # format, LNS flags (lat n lon), latitude, longitude
-            payload = struct.pack('<Hii', (1 << 2) | (0b01 << 7),
-                                  int(lat * 1e7), int(lon * 1e7))
-
-            char = self._server.get_characteristic(LNS_LOC_CHAR)
-            char.value = bytearray(payload)
-            self._server.update_value(LNS_SERVICE, LNS_LOC_CHAR)
-
-        except Exception:
-            logger.exception("Failed to push LNS location")
+        char = self._server.get_characteristic(LNS_LOC_CHAR)
+        char.value = bytearray(payload)
+        self._server.update_value(LNS_SERVICE, LNS_LOC_CHAR)

@@ -59,9 +59,11 @@ ws.onmessage = (event) => {
 
     } else if (data.type === "cmd") {
         let cmd_log = document.getElementById('subsys-cmd-log')
-        let cmd_item = document.createElement('div')
-        cmd_item.textContent = data.value
-        cmd_log.appendChild(cmd_item)
+        let timestamp = new Date().toTimeString().slice(0, 8);
+        let cmd_item = `[${timestamp}] ${data.value}\n`;
+
+        cmd_log.value += cmd_item;
+        cmd_log.scrollTop = cmd_log.scrollHeight;
     }
 };
 

@@ -17,7 +17,7 @@ ubx = Ublox()
 ble = BLE()
 
 bus.add_handler(DEST.WS, websocket.manager.handle_bus)
-bus.add_handler(DEST.BLE, ble.handle_message)
+bus.add_handler(DEST.BLE, ble.handle_bus)
 
 
 @asynccontextmanager

@@ -9,14 +9,13 @@ logger = logging.getLogger(__name__)
 
 class Ublox:
     def __init__(self):
-        # add error handling for missing device
         self.stream = None
         self.ubx = None
         self._task = None
 
     async def start(self):
         try:
-            self.stream = Serial('/dev/ttyACM1', 9600)
+            self.stream = Serial('/dev/ttyACM0', 9600)
         except SerialException:
             logger.warning("no serial device present. skipping.")
             bus.dispatch(DEST.WS, data={
@@ -61,5 +60,5 @@ class Ublox:
                 bus.dispatch(DEST.BLE, DEST.WS, {
                     "type": "lns",
                     "gps-lat": lat,
-                    "gps-lon": lon,
+                    "gps-lon": lon
                 })

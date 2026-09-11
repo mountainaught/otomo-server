@@ -108,8 +108,6 @@ footer {
         /* layout */
         display: flex;
         flex: 1;
-        min-height: fit-content;
-        box-sizing: border-box;
         overflow-y: auto;
         overflow-x: hidden;
 

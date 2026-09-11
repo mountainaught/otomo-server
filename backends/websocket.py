@@ -9,11 +9,13 @@ logger = logging.getLogger(__name__)
 
 
 class ConnectionManager:
+    """multiple websocket management implementation"""
     def __init__(self):
         self.active: set[WebSocket] = set()
-        self.queue = []
+        self.queue = []  # todo: add some form of duplication-overwriting so stale data isn't stored
 
     async def connect(self, websocket: WebSocket):
+        """manages new connections and dispatches latest queued data if first device"""
         await websocket.accept()
         self.active.add(websocket)
         logger.info("added new websocket")
@@ -25,13 +27,16 @@ class ConnectionManager:
             self.queue.clear()
 
     def disconnect(self, websocket: WebSocket):
+        """manages disconnections"""
         self.active.discard(websocket)
         logger.info("removed websocket")
 
     def handle_bus(self, data: dict):
+        """handles incoming data from the bus"""
         asyncio.create_task(self.broadcast(data))
 
     async def broadcast(self, data: dict):
+        """broadcasts data to websockets. if none are active, data is queued until one becomes active"""
         dead = set()
 
         if not self.active:

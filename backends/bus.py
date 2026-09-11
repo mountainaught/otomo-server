@@ -5,6 +5,7 @@ logger = logging.getLogger(__name__)
 
 
 class DEST(Enum):
+    """enumerators for the different backends that need to communicate with eachother."""
     WS = "websocket"
     BLE = "ble"
     UBX = "ublox"
@@ -16,10 +17,12 @@ class Bus:
         self._handlers = {}
 
     def add_handler(self, dest: DEST, handler):
+        """assign a destination class' handler to it's enum"""
         self._handlers[dest] = handler
-        logger.debug(f"added handler {handler} for {dest}")
+        logger.info(f"added handler {handler} for {dest}")
 
     def dispatch(self, *dests: DEST, data: dict):
+        """routes data to the destination, async stuff is handled there"""
         for dest in dests:
             self._handlers[dest](data)
             logger.debug(f"routed {data} to {dest}")
