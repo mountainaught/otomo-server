@@ -58,10 +58,10 @@ class BLE:
         await server.start()
 
         logger.info("ble started!")
-        bus.dispatch(DEST.WS, data={
+        bus.dispatch(DEST.WS, message={
             "type": "status",
             "id": "status-ble",
-            "value": "DISC"
+            "data": "OK"
         })
 
         self._server = server
@@ -74,23 +74,33 @@ class BLE:
         await self._server.stop()
         self._server = None
 
-    def handle_bus(self, data):
+    def handle_bus(self, msg):
         """backend bus handler. acts as a static dispatcher for the async pushers"""
         if self._server is None:
             logger.error("ble not running, can't push data %s of type %s",
-                         data.get("value"), data.get("type"))
+                         msg.get("data"), msg.get("type"))
             return
 
-        data_type = data.get("type")
+        data_type = msg.get("type")
         if data_type == "cmd":
-            asyncio.create_task(self._push_command(data.get("value")))
+            asyncio.create_task(self._push_command(msg.get("data")))
         elif data_type == "lns":
+            data = msg.get("data")
             asyncio.create_task(self._push_location(
                 data.get("lat"),
                 data.get("lon"),
                 data.get("alt"),
                 data.get("spd"),
                 data.get("fix")))
+
+    async def _handle_on_subscribe(self, characteristic):
+        """called when a client subscribes to a characteristic"""
+        logger.debug("client subscribed to %s", characteristic.uuid)
+        bus.dispatch(DEST.WS, message={
+            "type": "status",
+            "id": "status-ble",
+            "data": "OK"
+        })
 
     async def _push_command(self, cmd):
         """sends a command to the device running otomo-display. what the commands are is TBD"""

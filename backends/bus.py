@@ -21,11 +21,11 @@ class Bus:
         self._handlers[dest] = handler
         logger.info(f"added handler {handler} for {dest}")
 
-    def dispatch(self, *dests: DEST, data: dict):
+    def dispatch(self, *dests: DEST, message: dict):
         """routes data to the destination, async stuff is handled there"""
         for dest in dests:
-            self._handlers[dest](data)
-            logger.debug(f"routed {data} to {dest}")
+            self._handlers[dest](message)
+            logger.debug(f"routed {message} to {dest}")
 
 
 bus = Bus()

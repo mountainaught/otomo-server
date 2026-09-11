@@ -35,22 +35,22 @@ class ConnectionManager:
         """handles incoming data from the bus"""
         asyncio.create_task(self.broadcast(data))
 
-    async def broadcast(self, data: dict):
+    async def broadcast(self, msg: dict):
         """broadcasts data to websockets. if none are active, data is queued until one becomes active"""
         dead = set()
 
         if not self.active:
-            logger.debug(f"no active websocket, adding {data} to queue")
-            if data.get("type") != "status":
+            logger.debug(f"no active websocket, adding {msg} to queue")
+            if msg.get("type") != "status":
                 return
 
-            self.queue.append(data)
+            self.queue.append(msg)
             return
 
-        logger.debug("rcv data, broadcasting %s", data)
+        logger.debug("rcv data, broadcasting %s", msg)
         for ws in self.active.copy():
             try:
-                await ws.send_json(data)
+                await ws.send_json(msg)
             except ClientDisconnected:
                 logger.info("client disconnected, removing")
                 dead.add(ws)
@@ -66,11 +66,11 @@ async def websocket_endpoint(websocket: WebSocket):
     await manager.connect(websocket)
     try:
         while True:
-            message = await websocket.receive_text()
-            logger.info("received message: %s from websocket", message)
-            data = {"type": "cmd", "value": message}
-            bus.dispatch(DEST.BLE, data=data)
-            await manager.broadcast(data)
+            command = await websocket.receive_text()
+            logger.info("received command: %s from websocket", command)
+            msg = {"type": "cmd", "id": "", "data": command}
+            bus.dispatch(DEST.BLE, message=msg)
+            await manager.broadcast(msg)
 
     except WebSocketDisconnect:
         pass

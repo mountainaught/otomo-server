@@ -15,22 +15,22 @@ class Ublox:
 
     async def start(self):
         try:
-            self.stream = Serial('/dev/ttyACM0', 9600)
+            self.stream = Serial('/dev/cu.usbmodem1101', 9600)
         except SerialException:
             logger.warning("no serial device present. skipping.")
-            bus.dispatch(DEST.WS, data={
+            bus.dispatch(DEST.WS, message={
                 "type": "status",
                 "id": "status-gps",
-                "value": "FAULT"
+                "data": "FAULT"
             })
             return False
 
         self.ubx = UBXReader(self.stream)
         logger.info("ubx started!")
-        bus.dispatch(DEST.WS, data={
+        bus.dispatch(DEST.WS, message={
             "type": "status",
             "id": "status-gps",
-            "value": "OK"
+            "data": "OK"
         })
         self._task = asyncio.create_task(self._run())
         return True
@@ -59,11 +59,13 @@ class Ublox:
                 fix = 1 if (parsed_data.gnssFixOk and parsed_data.fixType >= 2) else 0
                 logger.info("ubx rcv: %d, %d", lat, lon)
 
-                bus.dispatch(DEST.BLE, DEST.WS, data={
+                bus.dispatch(DEST.BLE, DEST.WS, message={
                     "type": "lns",
-                    "lat": lat,
-                    "lon": lon,
-                    "alt": alt,
-                    "spd": spd,
-                    "fix": fix
-                })
+                    "id": "",
+                    "data": {
+                        "lat": lat,
+                        "lon": lon,
+                        "alt": alt,
+                        "spd": spd,
+                        "fix": fix
+                    }})

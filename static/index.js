@@ -41,28 +41,29 @@ sendButton.addEventListener("click", () => {
 const ws = new WebSocket(`ws://${location.host}/ws`);
 
 ws.onmessage = (event) => {
-    let data;
+    let msg;
     try {
-        data = JSON.parse(event.data);
-        console.log(data);
+        msg = JSON.parse(event.data);
     } catch {
-        return; // ignore non-JSON messages (like your text echo)
+        return;
     }
 
-    if (data.type === "status") {
-        document.getElementById(data.id).textContent = data.value;
-    } else if (data.type === "lns") {
-        document.getElementById("subsys-gps-lat").textContent = data.lat.toFixed(5);
-        document.getElementById("subsys-gps-lon").textContent = data.lon.toFixed(5);
-        document.getElementById("subsys-gps-alt").textContent = data.alt.toFixed(2);
-        document.getElementById("subsys-gps-spd").textContent = data.spd.toFixed(2);
-        document.getElementById("status-gps").textContent = data.fix === 1 ? "OK" : "NOFIX";
-    } else if (data.type === "esp") {
+    if (msg.type === "status") {
+        document.getElementById(msg.id).textContent = msg.data;
+    } else if (msg.type === "lns") {
+        let lns_data = msg.data;
 
-    } else if (data.type === "cmd") {
+        document.getElementById("subsys-gps-lat").textContent = lns_data.lat.toFixed(5);
+        document.getElementById("subsys-gps-lon").textContent = lns_data.lon.toFixed(5);
+        document.getElementById("subsys-gps-alt").textContent = lns_data.alt.toFixed(2);
+        document.getElementById("subsys-gps-spd").textContent = lns_data.spd.toFixed(2);
+        document.getElementById("status-gps").textContent = lns_data.fix === 1 ? "OK" : "NOFIX";
+    } else if (msg.type === "esp") {
+
+    } else if (msg.type === "cmd") {
         let cmd_log = document.getElementById('subsys-cmd-log')
         let timestamp = new Date().toTimeString().slice(0, 8);
-        let cmd_item = `[${timestamp}] ${data.value}\n`;
+        let cmd_item = `[${timestamp}] ${msg.data.toString()}\n`;
 
         cmd_log.value += cmd_item;
         cmd_log.scrollTop = cmd_log.scrollHeight;
