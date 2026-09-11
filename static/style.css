@@ -83,10 +83,6 @@ footer {
     #subsys-gps-data {
         display: grid;
         grid-template-columns: 1fr 1fr;
-
-        div {
-            padding: 0 4rem 0 0;
-        }
     }
 
     #subsys-esp {
@@ -118,5 +114,6 @@ footer {
         font-size: 13px; color: #222;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
+        resize: none;
     }
 }
