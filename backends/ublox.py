@@ -15,7 +15,7 @@ class Ublox:
 
     async def start(self):
         try:
-            self.stream = Serial('/dev/cu.usbmodem1101', 9600)
+            self.stream = Serial('/dev/ttyACM0', 9600)
         except SerialException:
             logger.warning("no serial device present. skipping.")
             bus.dispatch(DEST.WS, data={
